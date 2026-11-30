@@ -3,9 +3,9 @@
 class_name Stage
 extends Node3D
 
-const SKY_TOP := Color("#070b18")
-const HORIZON := Color("#162344")
-const SKY_DEEP := Color("#050812")
+const SKY_TOP := Color("#0e1730")
+const HORIZON := Color("#223663")
+const SKY_DEEP := Color("#0c152b")
 const PARALLAX_MIN := Vector2(-24.0, -24.0)
 const PARALLAX_MAX := Vector2(72.0, 72.0)
 
@@ -123,22 +123,23 @@ func _world() -> WorldEnvironment:
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.6
+	environment.ambient_light_energy = 1.15
 	# AgX keeps hues as they brighten, so embers stay orange instead of going yellow-white.
 	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-	environment.tonemap_agx_contrast = 1.3
-	# Glow lets the moon halo, stars, dragon eyes, and embers bleed light softly.
+	environment.tonemap_agx_contrast = 1.25
+	# Glow lets stars, dragon eyes, and embers bleed light softly.
 	environment.glow_enabled = true
 	environment.glow_hdr_threshold = 0.85
 	environment.glow_intensity = 0.9
 	environment.glow_bloom = 0.04
 	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.12
 	environment.adjustment_saturation = 1.15
 	environment.ssao_enabled = true
 	# Depth fog melts distant storm clouds and deep parallax layers into the night sky.
 	environment.fog_enabled = true
 	environment.fog_mode = Environment.FOG_MODE_DEPTH
-	environment.fog_light_color = Color("#0b1329")
+	environment.fog_light_color = Color("#142244")
 	environment.fog_depth_begin = 28.0
 	environment.fog_depth_end = 85.0
 	environment.fog_sky_affect = 0.0
@@ -147,12 +148,12 @@ func _world() -> WorldEnvironment:
 	return world
 
 
-## Cool moonlight matching the full moon backdrop.
+## Cool moonlight matching the night-sky backdrop.
 func _sun() -> DirectionalLight3D:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, 35, 0)
-	sun.light_color = Color("#bfd4ff")
-	sun.light_energy = 1.7
+	sun.light_color = Color("#c8dcff")
+	sun.light_energy = 2.2
 	sun.shadow_enabled = true
 	sun.shadow_blur = 1.5
 	sun.directional_shadow_max_distance = 60.0

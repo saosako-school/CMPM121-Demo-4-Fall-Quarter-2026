@@ -1,14 +1,17 @@
-## One run at the game: the board and the dragon on it, from the first tick until the
-## run ends. Rules that involve more than the dragon (food, score, what the dragon can
-## run into) belong here, so Dragon stays about movement and app/ only draws.
+## One run at the game: the board and the dragon on it, from the first arrow key until
+## a crash. Rules that involve more than the dragon (food, score, collisions) belong here.
 class_name Session
 extends RefCounted
+
+enum State { WAITING, PLAYING, OVER }
 
 var board: Board
 var dragon: Dragon
 var score: int = 0
 var rng: RandomNumberGenerator
 var collectible: Vector2i
+var state := State.WAITING
+var crash_reason := ""
 
 
 func _init(grid_size: Vector2i, rng_seed := 1) -> void:
@@ -17,6 +20,17 @@ func _init(grid_size: Vector2i, rng_seed := 1) -> void:
 	rng = RandomNumberGenerator.new()
 	rng.seed = rng_seed
 	spawner()
+
+
+## Handle a directional input: the first valid arrow key starts the flight.
+func steer(direction: Vector2i) -> void:
+	if state == State.OVER:
+		return
+	if state == State.WAITING:
+		if direction == -dragon.heading:
+			return
+		state = State.PLAYING
+	dragon.turn(direction)
 
 
 func spawner() -> void:
@@ -32,15 +46,24 @@ func spawner() -> void:
 	else:
 		collectible = Vector2i(-1, -1)
 
-	return
 
-
-## One step of the rules. TODO for D4: food, growth, and collisions with the dragon's
-## own body and with solid tiles (board.is_solid). Each needs the dragon and something
-## else, which is why they go here rather than in Dragon.tick.
+## One step of the rules: waits until started, ends on solid walls or self-collisions
+## (moving into the cell the tail just vacated is safe), and grows on collectible pickup.
 func tick() -> void:
+	if state != State.PLAYING:
+		return
 	dragon.tick()
-	if dragon.body[0] == collectible:
+	var head := dragon.body[0]
+	if board.is_solid(head):
+		state = State.OVER
+		crash_reason = "wall"
+		return
+	for i in range(1, dragon.body.size()):
+		if dragon.body[i] == head:
+			state = State.OVER
+			crash_reason = "body"
+			return
+	if head == collectible:
 		dragon.grow(1)
 		score += 1
 		spawner()
