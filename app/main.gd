@@ -186,7 +186,7 @@ func _sync_ui() -> void:
 	score_label.text = str(session.score)
 	crash_label.visible = session.state == Session.State.OVER
 	if crash_label.visible:
-		crash_label.text = "Score: %d\nPress Space or Enter to start again" % session.score
+		crash_label.text = "Drunken Dragon: %d\nPress Space or Enter to start again" % session.score
 
 
 ## Ease toward the head each frame, so the camera glides while the dragon steps.
