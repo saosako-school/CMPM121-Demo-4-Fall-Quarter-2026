@@ -89,13 +89,19 @@ def srgb(hex_code):
 def make_materials():
     """One material per voxel character. Runs after reset_scene(), which would erase them."""
     PALETTE.update({
-        "#": pbr_material("Scales", "#2f9e5b", metallic=0.2, roughness=0.45),
-        "*": pbr_material("Gold", "#f2bf3a", metallic=1.0, roughness=0.3),
-        "e": pbr_material("Eye", "#ffb22e", emission="#ffa21a", strength=4.0),
-        "o": pbr_material("Ember", "#ff6a1a", emission="#ff4a08", strength=3.0),
-        "s": pbr_material("Stone", "#9e9883", roughness=0.85),
-        "t": pbr_material("Moss", "#6f8558", roughness=0.9),
-        "w": pbr_material("Brick", "#6b4d3d", roughness=0.9),
+        "#": pbr_material("Scales", "#2c86ba", metallic=0.12, roughness=0.45),
+        "*": pbr_material("Mane", "#232226", metallic=0.0, roughness=0.78),
+        "h": pbr_material("Horns", "#cf9d5c", metallic=0.05, roughness=0.62),
+        "e": pbr_material("Eye", "#cf9d5c", emission="#ffb703", strength=4.0),
+        "o": pbr_material("Ember", "#ff8b1f", emission="#ffb703", strength=3.0),
+        "s": pbr_material("SkyMote", "#1a2647", roughness=0.9),
+        "t": pbr_material("SkyStar", "#fff6d1", emission="#fff6d1", strength=2.2, roughness=0.8),
+        "w": pbr_material("CloudDark", "#18122b", roughness=0.95),
+        "v": pbr_material("CloudMid", "#281e45", roughness=0.92),
+        "u": pbr_material("CloudLight", "#3b2c63", roughness=0.9),
+        "b": pbr_material("Glass", "#3B1e0d", roughness=0.15, metallic=0.05),
+        "d": pbr_material("Whiskey", "#c96a16", emission="#b85810", roughness=0.2, strength=1.4),
+        "c": pbr_material("Cork", "#b88958", metallic=0.0, roughness=0.92),
     })
 
 
@@ -122,6 +128,30 @@ def voxels(bm, layers, below_ground=0):
                 for face in {f for v in cube["verts"] for f in v.link_faces}:
                     face.material_index = PALETTE[char]
 
+def build_bottle(bm):
+    voxels(bm, ["""
+        .bb.
+        bddb
+        bddb
+        .bb.
+        """, """
+        .bb.
+        bddb
+        bddb
+        .bb.
+        """, """
+        ....
+        .bb.
+        .bb.
+        ....
+        """, """
+        ....
+        .cc.
+        .cc.
+        ....
+        """])
+
+        
 
 def build_head(bm):
     voxels(bm, ["""
@@ -175,21 +205,33 @@ def build_tail(bm):
 
 
 def build_floor(bm):
+    """Minimal sky-mote marker for the kit catalog; Stage renders open starry sky instead."""
     voxels(bm, ["""
-        ssst
-        stss
-        ssss
-        tsss
+        ....
+        .s..
+        ..t.
+        ....
         """], below_ground=1)
 
 
 def build_wall(bm):
+    """Billowing dark indigo-violet storm clouds framing the night-sky arena."""
     voxels(bm, ["""
+        .ww.
         wwww
         wwww
+        .ww.
+        """, """
         wwww
-        wwww
-        """] * 3)
+        wvvv
+        vvvw
+        .ww.
+        """, """
+        .vv.
+        vuuw
+        .vv.
+        ....
+        """])
 
 
 PIECES = {  # the dragon kit; the game finds each mesh by these names
@@ -197,6 +239,7 @@ PIECES = {  # the dragon kit; the game finds each mesh by these names
     "straight": build_straight,
     "turn": build_turn,
     "tail": build_tail,
+    "bottle": build_bottle
 }
 TILES = {  # one entry per kind in core/board.gd's TILES; a new kind is one builder and one line
     "floor": build_floor,

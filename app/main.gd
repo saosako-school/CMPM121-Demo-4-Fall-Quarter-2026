@@ -16,13 +16,21 @@ var session := Session.new(GRID)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
+var bottle := MeshInstance3D.new()
+var score_label := Label.new()
+var canvas := CanvasLayer.new()
 var _clock := 0.0
 
 
 func _ready() -> void:
 	meshes = Stage.load_kit()
+	bottle.mesh = meshes["bottle"]
+	add_child(bottle)
+	self.add_child(canvas)
+	canvas.add_child(score_label)
 	_build_stage()
 	_draw_dragon()
+	_draw_bottle()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
@@ -38,6 +46,8 @@ func _process(delta: float) -> void:
 		_clock -= TICK_SECONDS
 		session.tick()
 		_draw_dragon()
+		_draw_bottle()
+
 	_follow(delta)
 
 
@@ -53,6 +63,12 @@ func _follow(delta: float) -> void:
 	var target := _center(session.dragon.body[0]) + CAMERA_OFFSET
 	camera.position = camera.position.lerp(target, 1 - exp(-3 * delta))
 	camera.look_at(camera.position - CAMERA_OFFSET)
+
+
+func _draw_bottle() -> void:
+	bottle.position = _center(session.collectible)
+	bottle.visible = session.collectible.x >= 0
+	score_label.text = str(session.score)
 
 
 func _draw_dragon() -> void:

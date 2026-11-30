@@ -5,10 +5,7 @@ to learn where your project is headed. Replace each _italic prompt_.
 
 ## Target
 
-_One or two sentences: what is this creature, what does it eat, where does it live,
-and what should playing feel like?_
-
-We will create a dragon flying through the clouds collecting alcohol. Ideally the player will feel like they are drunk flying through the sky. 
+We will create a dragon flying through the clouds collecting whiskey bottles with a cork cap. Ideally the player will feel like they are drunk flying through the sky. Our grid is 48x48.
 
 ## Menu choices
 
@@ -31,7 +28,10 @@ already here from the starter; keep them accurate as you change things.
 | tick | one step of the rules; the dragon moves one cell | `Session.tick()`, `Dragon.tick()` |
 | tile kind | what a cell is made of, such as `floor` or `wall` | `Board.TILES`, `TILES` in `tools/build_art.py` |
 | piece | one model in the kit: head, straight, turn, tail | `Kit.Piece`, `PIECES` in `tools/build_art.py` |
-| _word_ | _meaning_ | _where_ |
+| bottle/collectible | Corked Whiskey Bottle the dragon flies over to collect | `Session.collectible` in `core/session.gd`, `build_bottle` in `tools/build_art.py`, `bottle` in `app/main.gd` |
+| spawner | picks a random, unblocked, unoccupied cell for the next bottle | `Session.spawner` in `core/session.gd` |
+| growth | grows the dragon | `Dragon.growth` and `Dragon.grow()` in `core/dragon.gd` |
+| score | increases when the dragon collects a bottle | `Session.score` in `core/session.gd` and `score_label` in `app/main.gd` |
 
 ## Where things live
 
