@@ -7,6 +7,7 @@ const MAX_QUEUED_TURNS := 2
 var size: Vector2i
 var body: Array[Vector2i] = []  # head first
 var heading := Vector2i.RIGHT
+var growth: int = 0
 var _turns: Array[Vector2i] = []  # turns wait here until the next tick (Command)
 
 
@@ -34,4 +35,12 @@ func tick() -> void:
 		heading = _turns.pop_front()
 	var head := body[0] + heading
 	body.push_front(Vector2i(posmod(head.x, size.x), posmod(head.y, size.y)))
-	body.pop_back()
+	if growth > 0:
+		growth -= 1
+	else:
+		body.pop_back()
+
+
+func grow(amount) -> int:
+	growth += amount
+	return growth

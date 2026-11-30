@@ -8,6 +8,8 @@ to learn where your project is headed. Replace each _italic prompt_.
 _One or two sentences: what is this creature, what does it eat, where does it live,
 and what should playing feel like?_
 
+We will create a dragon flying through the clouds collecting alcohol. Ideally the player will feel like they are drunk flying through the sky. 
+
 ## Menu choices
 
 Two items from two different groups (see the D4 guide's "The menu" tab).
