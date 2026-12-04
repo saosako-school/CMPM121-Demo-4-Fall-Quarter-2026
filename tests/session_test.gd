@@ -135,7 +135,7 @@ func test_two_quick_turns_inside_one_tick_after_start() -> void:
 
 
 func test_speed_increases_with_pickups() -> void:
-	var session := Session.new(Vector2i(10, 10))
+	var session := Session.new(test_level)
 	var start_interval := session.tick_interval()
 	assert_eq(start_interval, Session.BASE_TICK_SECONDS)
 
