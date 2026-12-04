@@ -1,13 +1,14 @@
 # D4 dev starter (proof of concept)
 
-A voxel dragon on a grid, snake rules: Godot and Blender, driven from text, with the same task
-habits as D3. The dragon moves and turns; food, growth, and collisions are yours to add,
-in `core/session.gd`.
+A snake-like game where the player (a blue dragon) flies through the night sky collecting alocohol and getting longer. Move using the arrow keys and press the number 1, 2, or 3 keys to switch levels. Try to collect as much alcohol as possible.
+
+The latest deployment can be played [here](https://saosako-school.github.io/CMPM121-Demo-4-Fall-Quarter-2026/) by running it in the browser.
 
 | You want to | Run | What happens |
 | --- | --- | --- |
 | Get the tools | `deno task setup` | Downloads pinned Godot 4.7.2 and only its web export template into `.tools/` |
 | Make the art | `deno task art` | Runs `tools/build_art.py` with Blender as a Python library (`bpy`), writes `art/dragon_kit.glb` and `art/dragon_kit.blend` |
+| Make sound effects | `deno task sfx` | Runs `tools/build_sfx.py` and creates `sfx/crash.wav`, `sfx/score.wav`, and `sfx/level_select.wav` |
 | Make the art on an Intel Mac | `deno task art:lts` | Same script, Blender 4.5 LTS |
 | Check this computer | `deno task doctor` | Tries every step and prints a report to paste into Canvas |
 | See the kit in the game's lighting | `deno task kit` | Every piece in a row, plus a sample dragon bending through turns |
@@ -58,15 +59,14 @@ no Limit to boxes ticked, Cameras and Punctual Lights unticked, +Y Up and Apply 
 ticked. Keep the object names. The tradeoff: from then on the kit lives in that file, not
 in the code, so later changes to `build_art.py` stop reaching it and reviewers cannot read
 your edits in a diff. Do not run `deno task art` afterwards unless you mean to go back
-to the code's kit. The docstring at the top of `build_art.py` repeats these steps.
+to the code's kit. The docstring at the top of `build_art.py` repeats these steps. Similarly, `deno task sfx`
+overwrites the wav files in `sfx/`, so be aware when making edits to it.
 
 `Cmd/Ctrl+Shift+B` runs `deno task ci`.
 
 ## Layout
 
-- `DESIGN.md`: your target, your two menu choices, and the words your project uses. Your
-  partner and the optional review bot read it to learn where you are headed.
-
+- `DESIGN.md`: our target, our two menu choices, and the words our project uses.
 - `project.godot`, `main.tscn`, `export_presets.cfg`: Godot's own config, plain text, editable by hand.
   `project.godot` is Godot's project settings file (INI-like: `[section]` and `key=value`). It
   is kept in the exact layout Godot's editor writes, so opening the editor changes nothing;
@@ -90,12 +90,11 @@ to the code's kit. The docstring at the top of `build_art.py` repeats these step
 - `scripts/check-boundary.ts`: the `core/` boundary gate (`deno task boundary`, part of `ci`).
 - `scripts/blender.ts`: finds the Blender app and opens a `.blend` in it.
 
-## Where this can go
+## Adding a tile kind
 
-The voxel art and plain rules are a starting point. The course staff keep a fully
-realized version with every optional requirement implemented, glowing PBR art from
-the same `build_art.py` structure, and effects driven by game events:
-https://github.com/rndmcnlly/ember-dragon. Read it for ideas; AGENTS.md says more.
+1. Add a row to `Board.TILES` in `core/board.gd` defining its rule properties (e.g., `"solid": false`).
+2. Add a builder function (`def build_<kind>(bm): ...`) and register `"<kind>": build_<kind>` in `TILES` in `tools/build_art.py`.
+3. Run `deno task art` to regenerate `art/dragon_kit.glb`, then `deno task import` (or `deno task kit`) to verify the piece in Godot. `Stage._init()` in `app/stage.gd` automatically scatters any non-`"floor"` tile kind from `Board` using a `MultiMeshInstance3D`.
 
 ## Why `scripts/godot.ts` is strict
 
@@ -106,34 +105,15 @@ an unloadable test file or zero tests run as failure.
 
 ## Why `core/` has a boundary check
 
-Same gate as D3's `deno task boundary`, for GDScript. Every script in `core/` must
-extend `RefCounted` (or `Object`, `Resource`, or another `core/` class) and must not
-name nodes, the scene tree, input, or the screen (`Node`, `Node3D`, `get_tree`,
-`Input`, `DisplayServer`, a `$Path`, and a few more; the list is at the top of
-`scripts/check-boundary.ts`). Comments and strings are ignored, and reading files
+Every script in `core/` must extend `RefCounted` (or `Object`, `Resource`, or
+another `core/` class) and must not name nodes, the scene tree, input, or the
+screen (`Node`, `Node3D`, `get_tree`, `Input`, `DisplayServer`, a `$Path`, and a
+few more; the list is at the top of `scripts/check-boundary.ts`). Comments and
+strings are ignored, and reading files
 with `FileAccess` is allowed, since levels and replays are data. The check reads text,
 so it is simple rather than complete: it keeps the obvious leaks out, and review keeps
 the subtle ones (rules drifting into `app/`) out. To see it work, add `extends Node3D`
-to a file in `core/`, run `deno task boundary`, read what it says, and undo it. The
-list is yours to tighten.
-
-## First time on a new computer
-
-You probably have git and Deno from earlier assignments; uv is new.
-
-- **Mac:** run `xcode-select --install` first if `git --version` offers to install Apple's
-  Command Line Tools (about 2 GB, about 5 minutes; if no window appears, click the
-  installer icon in the Dock). Install [uv](https://docs.astral.sh/uv/getting-started/installation/),
-  then **open a new Terminal window** so the shell finds it.
-- **Windows (PowerShell):** `winget install Git.Git Microsoft.VCRedist.2015+.x64` (Blender's
-  Python package needs the Visual C++ runtime), install [uv](https://docs.astral.sh/uv/getting-started/installation/),
-  then **open a new terminal**: git and uv are not found in the one that installed them.
-- **Linux:** see the table and packages below.
-
-Check `git --version`, `deno --version`, and `uv --version`, then in your clone run
-`deno task setup` and `deno task doctor`. The first `deno task dev` can sit on Godot's splash
-screen for up to a minute while it prepares shaders. If macOS asks whether Terminal may
-use the microphone, choose Don't Allow: the game does not need it.
+to a file in `core/`, run `deno task boundary`, read what it says, and undo it.
 
 ## Requirements
 
