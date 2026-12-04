@@ -39,7 +39,7 @@ already here from the starter; keep them accurate as you change things.
 ## Where things live
 
 - **Rules (`core/`):** `Board` (`core/board.gd`), `Dragon` (`core/dragon.gd`), `Kit` (`core/kit.gd`), and `Session` (`core/session.gd`) are pure `RefCounted` classes with no scene tree, input, or rendering dependencies (`deno task boundary` enforces this). `Session` owns the grid state, collision detection, scoring, and bottle spawning, and `tests/*_test.gd` exercises them headless via `tests/run_tests.gd`.
-- **Engine adapter & rendering (`app/`, `main.tscn`):** `app/main.gd` reads directional input (`_unhandled_input`), passes it to `session.steer()`, ticks `session.tick()` on a fixed `TICK_SECONDS` clock, positions shared dragon and bottle `MeshInstance3D` nodes, triggers crash particles/shake/SFX, and updates `score_label` and `crash_label`. `app/stage.gd` builds the starry night-sky shader, 3D parallax starfield (`_parallax_stars()`), moonlight, and instanced storm-cloud border tiles.
+- **Engine adapter & rendering (`app/`, `main.tscn`):** `app/main.gd` reads directional input (`_unhandled_input`), passes it to `session.steer()`, ticks `session.tick()` on a clock driven by `session.tick_interval()`, positions shared dragon and bottle `MeshInstance3D` nodes, triggers crash particles/shake/SFX, and updates `score_label` and `crash_label`. `app/stage.gd` builds the starry night-sky shader, 3D parallax starfield (`_parallax_stars()`), moonlight, and instanced storm-cloud border tiles.
 - **3D art pipeline (`tools/build_art.py`):** Builds `art/dragon_kit.glb` (loaded by `Stage.load_kit()`) and `art/dragon_kit.blend` procedurally in Blender (`bpy`).
 
 ## Adding a tile kind

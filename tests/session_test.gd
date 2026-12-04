@@ -132,3 +132,18 @@ func test_two_quick_turns_inside_one_tick_after_start() -> void:
 	assert_eq(session.dragon.body[0], Vector2i(5, 4))
 	session.tick()
 	assert_eq(session.dragon.body[0], Vector2i(4, 4))
+
+
+func test_speed_increases_with_pickups() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	var start_interval := session.tick_interval()
+	assert_eq(start_interval, Session.BASE_TICK_SECONDS)
+
+	session.collectible = session.dragon.body[0] + session.dragon.heading
+	session.steer(Vector2i.RIGHT)
+	session.tick()
+	assert_eq(session.score, 1)
+	assert_true(session.tick_interval() < start_interval)
+
+	session.score = 100
+	assert_eq(session.tick_interval(), Session.MIN_TICK_SECONDS)

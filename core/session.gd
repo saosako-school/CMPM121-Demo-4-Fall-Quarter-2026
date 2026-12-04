@@ -5,6 +5,10 @@ extends RefCounted
 
 enum State { WAITING, PLAYING, OVER }
 
+const BASE_TICK_SECONDS := 0.16
+const SPEED_STEP_SECONDS := 0.007
+const MIN_TICK_SECONDS := 0.055
+
 var board: Board
 var valid_spawn = true
 var dragon: Dragon
@@ -50,6 +54,10 @@ func spawner() -> void:
 		collectible = cell_list[rng.randi_range(0, cell_list.size() - 1)]
 	else:
 		collectible = Vector2i(-1, -1)
+
+
+func tick_interval() -> float:
+	return maxf(MIN_TICK_SECONDS, BASE_TICK_SECONDS - score * SPEED_STEP_SECONDS)
 
 
 ## One step of the rules: waits until started, ends on solid walls or self-collisions

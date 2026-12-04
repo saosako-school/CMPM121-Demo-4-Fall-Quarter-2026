@@ -3,7 +3,6 @@
 extends Node3D
 
 const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
-const TICK_SECONDS := 0.1
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
 const SHAKE_DURATION := 0.45
 const DIRECTIONS := {
@@ -77,15 +76,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed(action):
 			session.steer(DIRECTIONS[action])
 			if was_waiting and session.state == Session.State.PLAYING:
-				_clock = TICK_SECONDS
+				_clock = session.tick_interval()
 			break
 
 
 func _process(delta: float) -> void:
 	if session.state == Session.State.PLAYING:
 		_clock += delta
-		while _clock >= TICK_SECONDS and session.state == Session.State.PLAYING:
-			_clock -= TICK_SECONDS
+		while session.state == Session.State.PLAYING:
+			var interval := session.tick_interval()
+			if _clock < interval:
+				break
+			_clock -= interval
 			session.tick()
 			_draw_dragon()
 			_draw_bottle()
