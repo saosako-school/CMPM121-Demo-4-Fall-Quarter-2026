@@ -14,7 +14,7 @@ Two items from two different groups (see the D4 guide's "The menu" tab).
 | Item | Group | Done when (in your words) |
 | --- | --- | --- |
 | Levels in text files | Language | creating a new level only requires writing in a text file and updating a couple things in main.gd to reflect that there is a new level, three levels have been successfully created this way and testing shows that levels can be loaded and that the game will announce an error if the dragon's starting body cannot be placed at the center of the level |
-| _item_ | _group_ | _what you will be able to show_ |
+| Sound As Code | Content | 3 sound effects are created, one just remade from the existing crash sound effect but in build_sfx.py, one that denotes an increase in the score, and one that denotes that the player is picking a level; a separate folder called sfx that contains the .wav files is created and tools has another file called build_sfx.py that does build_art's job, just for sounds |
 
 ## Words we use
 

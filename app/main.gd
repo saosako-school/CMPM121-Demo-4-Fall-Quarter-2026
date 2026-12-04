@@ -29,6 +29,8 @@ var crash_label := Label.new()
 var menu_label := Label.new()
 var crash_particles := CPUParticles3D.new()
 var crash_sfx := AudioStreamPlayer.new()
+var score_sfx := AudioStreamPlayer.new()
+var level_select_sfx := AudioStreamPlayer.new()
 var _clock := 0.0
 var _shake_time := 0.0
 var _was_over := false
@@ -56,12 +58,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if session.state == Session.State.OVER:
 		if event.is_action_pressed("ui_accept"):
 			_restart(current_level)
+			level_select_sfx.play()
 		for action in level_inputs:
 			level_num += 1
 			if event.is_action_pressed(action):
 				current_level = level_inputs[action]
 				level_number = level_num
 				_restart(current_level)
+				level_select_sfx.play()
 				break
 	elif session.state == Session.State.WAITING:
 		for action in level_inputs:
@@ -70,6 +74,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				current_level = level_inputs[action]
 				level_number = level_num
 				_restart(current_level)
+				level_select_sfx.play()
 				return
 	var was_waiting := session.state == Session.State.WAITING
 	for action in DIRECTIONS:
@@ -88,7 +93,10 @@ func _process(delta: float) -> void:
 			if _clock < interval:
 				break
 			_clock -= interval
+			var old_score = session.score
 			session.tick()
+			if session.score != old_score:
+				score_sfx.play()
 			_draw_dragon()
 			_draw_bottle()
 	else:
@@ -170,10 +178,15 @@ func _build_fx() -> void:
 	crash_particles.gravity = Vector3(0, -10.0, 0)
 	crash_particles.color = Color("#ff8b1f")
 	add_child(crash_particles)
-
-	crash_sfx.stream = _make_crash_wav()
+	crash_sfx.stream = load("res://sfx/crash.wav")
 	crash_sfx.volume_db = -6.0
 	add_child(crash_sfx)
+	score_sfx.stream = load("res://sfx/score.wav")
+	score_sfx.volume_db = -12.0
+	add_child(score_sfx)
+	level_select_sfx.stream = load("res://sfx/level_select.wav")
+	level_select_sfx.volume_db = -12.0
+	add_child(level_select_sfx)
 
 
 func _make_crash_wav() -> AudioStreamWAV:
