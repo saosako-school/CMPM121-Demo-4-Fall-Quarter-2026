@@ -12,8 +12,14 @@ const DIRECTIONS := {
 	"ui_left": Vector2i.LEFT,
 	"ui_right": Vector2i.RIGHT,
 }
-
-var session := Session.new(GRID)
+var levels: Array = Level.level_layouts()
+var level_inputs = {
+	"level1_switch": levels[0], "level2_switch": levels[1], "level3_switch": levels[2]
+}
+var level_number = 1
+var current_level = levels[0]
+var stage: Stage
+var session := Session.new(levels[0])
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
@@ -21,6 +27,7 @@ var bottle := MeshInstance3D.new()
 var canvas := CanvasLayer.new()
 var score_label := Label.new()
 var crash_label := Label.new()
+var menu_label := Label.new()
 var crash_particles := CPUParticles3D.new()
 var crash_sfx := AudioStreamPlayer.new()
 var _clock := 0.0
@@ -35,6 +42,7 @@ func _ready() -> void:
 	bottle.mesh = meshes["bottle"]
 	add_child(bottle)
 	add_child(canvas)
+	_add_input_events()
 	_build_hud()
 	_build_fx()
 	_build_stage()
@@ -45,10 +53,25 @@ func _ready() -> void:
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
 func _unhandled_input(event: InputEvent) -> void:
+	var level_num = 0
 	if session.state == Session.State.OVER:
 		if event.is_action_pressed("ui_accept"):
-			_restart()
-		return
+			_restart(current_level)
+		for action in level_inputs:
+			level_num += 1
+			if event.is_action_pressed(action):
+				current_level = level_inputs[action]
+				level_number = level_num
+				_restart(current_level)
+				break
+	elif session.state == Session.State.WAITING:
+		for action in level_inputs:
+			level_num += 1
+			if event.is_action_pressed(action):
+				current_level = level_inputs[action]
+				level_number = level_num
+				_restart(current_level)
+				return
 	var was_waiting := session.state == Session.State.WAITING
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
@@ -78,8 +101,13 @@ func _process(delta: float) -> void:
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
 func _build_stage() -> void:
-	add_child(Stage.new(session.board.tiles, meshes))
-	add_child(camera)
+	if stage:
+		remove_child(stage)
+		stage.queue_free()
+	stage = Stage.new(session.board.tiles, meshes)
+	add_child(stage)
+	if camera.get_parent() == null:
+		add_child(camera)
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
 
 
@@ -107,6 +135,15 @@ func _build_hud() -> void:
 	crash_label.add_theme_constant_override("outline_size", 7)
 	crash_label.visible = false
 	canvas.add_child(crash_label)
+
+	menu_label.position = Vector2(780, 20)
+	menu_label.add_theme_font_size_override("font_size", 24)
+	menu_label.add_theme_color_override("font_color", Color("#fff6d1"))
+	menu_label.add_theme_color_override("font_outline_color", Color("#070b18"))
+	menu_label.text = (
+		"Currently playing Level %d.\nPress 1, 2, or 3 to select a level" % level_number
+	)
+	canvas.add_child(menu_label)
 
 
 func _build_fx() -> void:
@@ -168,8 +205,9 @@ func _trigger_crash() -> void:
 		segments[i].rotation.z = _rng.randf_range(-0.4, 0.4)
 
 
-func _restart() -> void:
-	session = Session.new(GRID)
+func _restart(level: PackedStringArray) -> void:
+	session = Session.new(level)
+	_build_stage()
 	_clock = 0.0
 	_shake_time = 0.0
 	_was_over = false
@@ -185,6 +223,11 @@ func _restart() -> void:
 func _sync_ui() -> void:
 	score_label.text = str(session.score)
 	crash_label.visible = session.state == Session.State.OVER
+	menu_label.visible = session.state != Session.State.PLAYING
+	if menu_label.visible:
+		menu_label.text = (
+			"Currently playing Level %d.\nPress 1, 2, or 3 to select a level" % level_number
+		)
 	if crash_label.visible:
 		crash_label.text = "Drunken Dragon: %d\nPress Space or Enter to start again" % session.score
 
@@ -222,6 +265,19 @@ func _draw_dragon() -> void:
 		segment.mesh = meshes[Kit.Piece.keys()[placed[i][0]].to_lower()]
 		segment.position = _center(cell)
 		segment.rotation.y = placed[i][1] * PI / 2
+
+
+func _add_input_events():
+	add_event_and_key(KEY_1, "level1_switch")
+	add_event_and_key(KEY_2, "level2_switch")
+	add_event_and_key(KEY_3, "level3_switch")
+
+
+static func add_event_and_key(key: Key, action: String):
+	InputMap.add_action(action)
+	var event = InputEventKey.new()
+	event.physical_keycode = key
+	InputMap.action_add_event(action, event)
 
 
 func _center(cell: Vector2i) -> Vector3:

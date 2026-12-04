@@ -6,6 +6,7 @@ extends RefCounted
 enum State { WAITING, PLAYING, OVER }
 
 var board: Board
+var valid_spawn = true
 var dragon: Dragon
 var score: int = 0
 var rng: RandomNumberGenerator
@@ -14,9 +15,13 @@ var state := State.WAITING
 var crash_reason := ""
 
 
-func _init(grid_size: Vector2i, rng_seed := 1) -> void:
-	board = Board.bordered(grid_size)
-	dragon = Dragon.new(grid_size)
+func _init(level: PackedStringArray, rng_seed := 1) -> void:
+	board = Board.level_board(level)
+	dragon = Dragon.new(board.size)
+	for i in range(dragon.body.size()):
+		if board.is_solid(dragon.body[i]):
+			push_error("Error: dragon body cannot spawn where there is a wall")
+			valid_spawn = false
 	rng = RandomNumberGenerator.new()
 	rng.seed = rng_seed
 	spawner()

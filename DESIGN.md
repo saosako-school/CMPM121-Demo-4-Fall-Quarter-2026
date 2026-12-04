@@ -13,7 +13,7 @@ Two items from two different groups (see the D4 guide's "The menu" tab).
 
 | Item | Group | Done when (in your words) |
 | --- | --- | --- |
-| _item_ | _group_ | _what you will be able to show_ |
+| Levels in text files | Language | creating a new level only requires writing in a text file and updating a couple things in main.gd to reflect that there is a new level, three levels have been successfully created this way and testing shows that levels can be loaded and that the game will announce an error if the dragon's starting body cannot be placed at the center of the level |
 | _item_ | _group_ | _what you will be able to show_ |
 
 ## Words we use
